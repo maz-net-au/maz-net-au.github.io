@@ -21,6 +21,9 @@ A history of the significant changes being made on this system. Unfortunately I 
   - Update debug API for digital pins (to test what is connected to what in new hardware)
   - Reduce status messages to nothing if the feature is inactive
   - Looped in power meter implementation behind mIoT_FEATURE_POWERMETER flag
++ b.5 @ 22nd Nov 2025
+  - removing "status" lights from serialrgb
+  - adding new animations for christmas lights
 
 ## Version 3.5.0
 + b.0 @ 14th Feb 2024
