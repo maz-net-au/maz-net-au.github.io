@@ -3,7 +3,17 @@ A history of the significant changes being made on this system. Unfortunately I 
 
 [Latest Release](#version-310)
 
-[Most Recent Changes](#version-351)
+[Most Recent Changes](#version-360)
+## Version 3.6.0
++ b.0 @ 31st Jul 2026
+  - Added bootCount and statusCount to the status.device object
++ b.1 @ 12th Nov 2026
+  - fixed esp32cam
++ b.2 @ 14th Nov 2026
+  - added support for more cameras
+  - removed unnecessary custom analogWrite library for esp32
+  - bug fixes
+
 ## Version 3.5.1
 + b.0 @ 20th Jan 2025
   - An initial working implementation to control a Mitsubishi heat pump (MSZ-AP)
