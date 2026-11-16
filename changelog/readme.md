@@ -3,7 +3,16 @@ A history of the significant changes being made on this system. Unfortunately I 
 
 [Latest Release](#version-310)
 
-[Most Recent Changes](#version-360)
+[Most Recent Changes](#version-361)
+## Version 3.6.1
++ b.0 @ 15th Nov 2026
+  - Support for audio sinks and sources
+  - LyraT board support
++ b.1 @ 16th Nov 2026
+  - add bluetooth module
+  - add sdcard module
+  - lots of tweaks to the lyrat, it's right at the limit of the hardware
+
 ## Version 3.6.0
 + b.0 @ 31st Jul 2026
   - Added bootCount and statusCount to the status.device object
@@ -13,6 +22,10 @@ A history of the significant changes being made on this system. Unfortunately I 
   - added support for more cameras
   - removed unnecessary custom analogWrite library for esp32
   - bug fixes
++ b.3 @ 14th Nov 2026
+  - Camera frame settings are changeable from API
+  - Can save camera frame settings back to config
+  - Updated website to show camera streams and settings
 
 ## Version 3.5.1
 + b.0 @ 20th Jan 2025
