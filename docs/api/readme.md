@@ -144,15 +144,92 @@ GET /api/ir?name=<name>
 Send stored IR code
 
 ### Camera Control
+See [Camera](/camera/readme.md) for details.
 ```http
 GET /api/camera?action=capture
 ```
-Capture single image
+Capture a single JPEG image
 
 ```http
 GET /api/camera?action=stream
 ```
-Start MJPEG stream
+Start an MJPEG stream
+
+```http
+GET /api/camera/settings?size=<size>&quality=<quality>&fliph=<bool>&flipv=<bool>&rotate=<rotate>
+```
+Change camera settings (all optional, only the ones given are changed)
+- size: frame size 0-21 (e.g. 8 = 640x480, 13 = 1600x1200)
+- quality: JPEG quality 0-63, lower is better
+- fliph / flipv: true/false
+- rotate: 0 or 180
+
+```http
+GET /api/camera/save
+```
+Save the current camera settings to `/config/camera.json`
+
+### Audio Control
+See [Audio](/audio/readme.md) for details.
+```http
+GET /api/audio?name=<route>&action=<action>&value=<value>
+```
+Control an audio route
+- name: Route name
+- action: start / stop / toggle / restart / volume / next / previous
+- value: Volume 0-100 (volume action only)
+- next / previous skip between tracks of a folder source
+
+```http
+GET /api/audio?name=<sink>&action=sinkvolume&value=<value>
+```
+Set a sink's hardware volume 0-100
+
+```http
+GET /api/audio/source?name=<name>&type=<type>&location=<location>&shuffle=<bool>&repeat=<bool>
+```
+Create or change a source
+- type: AudioSourceType enum value
+- location: File path, folder path or url (URL-encoded). Empty for Bluetooth. A folder plays every MP3 and WAV under it
+- shuffle / repeat: true/false, for a folder (optional, left out keeps the current setting)
+
+```http
+GET /api/audio/route?name=<name>&source=<source>&sinks=<sink1,sink2>&volume=<volume>
+```
+Create or change a route
+- source: Source name
+- sinks: Comma separated sink names (optional for an existing route)
+- volume: 0-100 (optional)
+
+```http
+GET /api/audio/save
+```
+Save sources and routes to `/config/audio.json`
+
+### Bluetooth Control
+See [Bluetooth](/bluetooth/readme.md) for details.
+```http
+GET /api/bluetooth?action=pair&value=<seconds>
+```
+Open the pairing window so a new device can pair
+- value: Seconds to stay discoverable (optional, 0 uses the configured default)
+
+```http
+GET /api/bluetooth?action=unpair&name=<address>
+```
+Unpair a device
+- name: Device address (e.g. 3c:b0:ed:dd:26:1c) or `all`
+
+### SD Card
+See [SD Card](/sdcard/readme.md) for details.
+```http
+GET /api/sdcard/list?path=<path>&offset=<offset>&count=<count>
+```
+List one folder on the SD card, a page at a time
+- path: Folder on the card (optional, default `/`)
+- offset: Entries to skip (optional, default 0)
+- count: Entries to return, 1-100 (optional, default 100)
+- Returns `{"path", "offset", "entries", "more"}`. Folders end with `/`
 
 ## File System APIs
 
@@ -219,14 +296,29 @@ Most APIs return a JSON object representing device state:
         "mac": "AA:BB:CC:DD:EE:FF"
     },
     "features": {
-        "analog": [...],
-        "digital": [...],
-        "rgb": {...},
-        "timers": [...],
-        "variables": [...],
-        "ir": {...},
-        "ac": {...}
-        }
+        "analog": true,
+        "digital": true,
+        "rgb": false,
+        "timers": true,
+        "variables": true,
+        "ir": false,
+        "ac": false,
+        "camera": false,
+        "sdcard": true,
+        "bluetooth": true,
+        "audio": true
+    },
+    "analog": [...],
+    "digital": [...],
+    "rgb": {...},
+    "timers": [...],
+    "variables": [...],
+    "ir": {...},
+    "ac": {...},
+    "camera": {...},
+    "sdcard": {...},
+    "bluetooth": {...},
+    "audio": {...}
     }
 }
 ```
@@ -247,6 +339,9 @@ PWMLED = 8
 Functions = 9
 IR = 10
 AC = 11
+PowerMeter = 12
+Audio = 13
+Bluetooth = 14
 ```
 
 ### ACMode
@@ -299,6 +394,14 @@ RainbowCycle = 2
 Pulse = 3
 ColourCycle = 4
 Toggle = 99
+```
+
+### AudioSourceType
+```cpp
+None = 0
+File = 1
+Url = 2
+Bluetooth = 3
 ```
 
 ### MathOperator

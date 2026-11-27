@@ -38,9 +38,13 @@ See the [Development Guide](/docs/development/readme.md) for detailed setup inst
 ### Core Features
 * [AC Control](/ac/readme.md) - Mitsubishi heat pump integration and control
 * [Analog](/analog/readme.md) - Sensors and variable voltage control
+* [Audio](/audio/readme.md) - Speakers, music files, internet radio and Bluetooth audio
+* [Bluetooth](/bluetooth/readme.md) - Pairing phones and other Bluetooth devices
+* [Camera](/camera/readme.md) - JPEG photos and MJPEG video streams
 * [Digital](/digital/readme.md) - Buttons, switches, and relays
 * [PWM LED](/pwm/readme.md) - LED brightness with RGBWCO support
 * [RGB LED](/rgb/readme.md) - Addressable LED strips and patterns
+* [SD Card](/sdcard/readme.md) - Storage for music and other large files
 * [Timers](/timer/readme.md) - Scheduled events and intervals
 * [Variables](/variables/readme.md) - State management and calculations
 

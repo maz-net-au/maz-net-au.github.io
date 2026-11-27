@@ -8,7 +8,7 @@ A history of the significant changes being made on this system. Unfortunately I 
 + b.0 @ 15th Nov 2026
   - Support for audio sinks and sources
   - LyraT board support
-+ b.1 @ 16th Nov 2026
++ b.1 @ 19th Nov 2026
   - add bluetooth module
   - add sdcard module
   - lots of tweaks to the lyrat, it's right at the limit of the hardware
