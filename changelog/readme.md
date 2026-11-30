@@ -12,6 +12,10 @@ A history of the significant changes being made on this system. Unfortunately I 
   - add bluetooth module
   - add sdcard module
   - lots of tweaks to the lyrat, it's right at the limit of the hardware
++ b.2 @ 30th Nov 2026
+  - Bluetooth AVRCP support to skip songs
+  - Support to make songs resumable after power loss (needs refactoring but works)
+  - Updated hub website to add camera passthru support
 
 ## Version 3.6.0
 + b.0 @ 31st Jul 2026
