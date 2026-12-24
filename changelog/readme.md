@@ -3,7 +3,16 @@ A history of the significant changes being made on this system. Unfortunately I 
 
 [Latest Release](#version-310)
 
-[Most Recent Changes](#version-361)
+[Most Recent Changes](#version-362)
+## Version 3.6.2
++ b.0 @ 24th Dec 2026
+  - Significant IR receiver improvements
++ b.1 @ 24th Dec 2026
+  - Added LOLIN S2 mini support so I can add HID
++ b.2 @ 24th Dec 2026
+  - Added HID support for S2/S3
+  - Updated IR to better handle held buttons etc
+
 ## Version 3.6.1
 + b.0 @ 15th Nov 2026
   - Support for audio sinks and sources
