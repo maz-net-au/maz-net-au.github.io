@@ -123,10 +123,11 @@ Update multiple settings at once
 - horizontalVane: 0 (AUTO) / 1-5 (Position) / 8 (WIDE) / 12 (SWING)
 
 ### IR Control
+See [IR](/ir/readme.md) for details.
 ```http
-GET /api/ir?capture=<name>
+GET /api/ir?capture=<name>&khz=<carrier>&frames=<frames>
 ```
-Start capturing IR code with given name
+Start capturing IR code with given name. khz (default 38) and frames per press (default 3) are optional
 
 ```http
 GET /api/ir?finish
@@ -142,6 +143,18 @@ Cancel IR code capture
 GET /api/ir?name=<name>
 ```
 Send stored IR code
+
+```http
+GET /api/ir?delete=<name>
+```
+Delete stored IR code
+
+### HID Control
+See [HID](/hid/readme.md) for details.
+```http
+GET /api/hid?name=<name or key>&action=<action>&value=<taps>
+```
+Send a key over USB. name is a key from /config/hid.json or a key such as `ctrl%2Bt` or `volup`. action (optional): tap (default), down, up or release. value (optional): number of taps
 
 ### Camera Control
 See [Camera](/camera/readme.md) for details.
@@ -306,7 +319,8 @@ Most APIs return a JSON object representing device state:
         "camera": false,
         "sdcard": true,
         "bluetooth": true,
-        "audio": true
+        "audio": true,
+        "hid": false
     },
     "analog": [...],
     "digital": [...],
@@ -318,7 +332,8 @@ Most APIs return a JSON object representing device state:
     "camera": {...},
     "sdcard": {...},
     "bluetooth": {...},
-    "audio": {...}
+    "audio": {...},
+    "hid": {...}
     }
 }
 ```
@@ -342,6 +357,7 @@ AC = 11
 PowerMeter = 12
 Audio = 13
 Bluetooth = 14
+HID = 15
 ```
 
 ### ACMode

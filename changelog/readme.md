@@ -9,7 +9,7 @@ A history of the significant changes being made on this system. Unfortunately I 
   - Significant IR receiver improvements
 + b.1 @ 24th Dec 2026
   - Added LOLIN S2 mini support so I can add HID
-+ b.2 @ 24th Dec 2026
++ b.2 @ 29th Dec 2026
   - Added HID support for S2/S3
   - Updated IR to better handle held buttons etc
 

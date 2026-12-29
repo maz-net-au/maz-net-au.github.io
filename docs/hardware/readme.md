@@ -53,6 +53,16 @@
   - No website support
   - Basic features only
 
+### ESP32-S2 Based (4MB)
+- **LOLIN S2 Mini** (`s2_mini_ir`)
+  - ESP32-S2FNR2: 4MB flash, 2MB PSRAM, Wi-Fi only (no Bluetooth)
+  - FS: 1.4MB
+  - OTA: 1.25MB
+  - Full website support
+  - [IR](/ir/readme.md) and [HID](/hid/readme.md)
+  - The USB port is a USB keyboard, not a serial port. Upload by holding 0, pressing RST, then letting go of 0, and press RST after uploading
+  - Same footprint as the D1 Mini on its outer pins, so D1 Mini shields fit. D2 is GPIO33, D5 is GPIO7
+
 ## Memory Configurations
 
 ### Flash Size Layouts

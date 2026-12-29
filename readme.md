@@ -42,6 +42,8 @@ See the [Development Guide](/docs/development/readme.md) for detailed setup inst
 * [Bluetooth](/bluetooth/readme.md) - Pairing phones and other Bluetooth devices
 * [Camera](/camera/readme.md) - JPEG photos and MJPEG video streams
 * [Digital](/digital/readme.md) - Buttons, switches, and relays
+* [HID](/hid/readme.md) - USB keyboard and media keys (ESP32-S2/S3)
+* [IR](/ir/readme.md) - Receiving and sending infrared remote control codes
 * [PWM LED](/pwm/readme.md) - LED brightness with RGBWCO support
 * [RGB LED](/rgb/readme.md) - Addressable LED strips and patterns
 * [SD Card](/sdcard/readme.md) - Storage for music and other large files

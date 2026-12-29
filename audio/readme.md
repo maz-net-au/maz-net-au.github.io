@@ -1,7 +1,7 @@
 # mIoT_core - Audio
 
 Current at firmware version 3.6.1
-Last updated 16th Nov 2026
+Last updated 28th Nov 2026
 
 ## What is it?
 The audio module plays sound through a speaker or other audio output wired to the device, such as the speaker on an ESP32 LyraT board. It is built from three parts:
@@ -16,9 +16,11 @@ Supported formats are MP3 and WAV (16-bit, mono or stereo). Music from a phone o
 ### Which devices have it
 Audio is only available on ESP32 boards with audio hardware, and not every board's firmware has every kind of source. A device has audio if `features.audio` is true in its status. On the current boards:
 
-| Board | File (device) | File (SD card) | Url (http) | Url (https) | Bluetooth |
-|---|---|---|---|---|---|
-| ESP32 LyraT v4.3 | yes | yes | yes | no | yes |
+| Board | File (device) | File (SD card) | Url (http) | Url (https) | Bluetooth | Bluetooth control |
+|---|---|---|---|---|---|---|
+| ESP32 LyraT v4.3 | yes | yes | yes | no | yes | yes |
+
+Bluetooth control (AVRCP) lets the device send play, pause, next and previous to the phone. Without it, a Bluetooth route can only be controlled from the phone.
 
 The LyraT doesn't have room for internet streams alongside Bluetooth. A Url source on a device without them is kept in the config but won't play.
 
@@ -29,7 +31,10 @@ The LyraT doesn't have room for internet streams alongside Bluetooth. A Url sour
 * A sink, and its speaker amplifier, is only powered up while a route is playing to it.
 * Each route has its own volume, applied in software on top of the sink's volume.
 * A route plays from a full input buffer, so short gaps from the network or the radio are absorbed instead of heard. If the buffer runs dry, it refills it before playing again, and counts a rebuffer.
-* Bluetooth routes are started and stopped by the phone: pressing play starts them, and pause stops them.
+* A paused route keeps its place: the source stays open and playing carries on from where it was. Its sinks stay powered, with a codec's output muted, so resuming is instant. A sink without a codec plays out the moment of audio already queued for it. Pausing an internet stream for long may make the server drop it: the route then plays what it had buffered and stops.
+* Bluetooth routes are started and stopped by the phone: pressing play starts them, and pause stops them. On a device with Bluetooth control, the route's play, pause, next and previous actions are sent to the phone, and it starts and stops the route the same way.
+* A route with [resume](#routesresume) on remembers its place, even across power loss. See [Resuming after power loss](#resuming-after-power-loss).
+* A Url route waits for Wi-Fi before it connects, rather than failing, so one started at boot plays once the device is on the network.
 * A route playing a folder goes from one track to the next without stopping. See [Playing a folder](#playing-a-folder).
 * With [bluetoothOffForOtherSources](#bluetoothoffforothersources), Bluetooth is turned off while any other route is playing, and back on once none is. Phones are disconnected while it is off and reconnect afterwards.
 
@@ -41,6 +46,15 @@ A File source whose [location](#sourceslocation) is a folder plays every MP3 and
 * A file that won't play is skipped. If none of them will, the route stops with an error.
 * The folders are read when the route starts, which can take a few seconds for thousands of tracks. Files added to the card while it's playing aren't seen until the route is started again.
 * The route's [status](#status) shows the track playing, and where it is in the order.
+
+### Resuming after power loss
+A route with [resume](#routesresume) on remembers where it is, for a device that loses power without warning, like one in a car.
+* At boot, a route that was playing starts again from where it was, and one that was paused comes back paused.
+* A folder keeps its play order, shuffled or not, and the track playing. If tracks have been added or removed, it still finds the same track. If that track has gone, it starts from the beginning.
+* The position is saved every [saveStateMs](#savestatems) while playing, so up to that much replays after a power cut.
+* Stopping keeps the place too: playing again carries on from there. The [restart](#control-a-route) action, or changing the route or its source while it's playing, starts from the beginning. So does playing to the end.
+* A Url route that was playing connects again once Wi-Fi is up. A Bluetooth route that was playing asks the phone to play once it reconnects, on a device with Bluetooth control.
+* The place is kept in [stateFilename](#statefilename) on the device's flash. It is about 150 to 300 bytes for each route with resume on. The file is only written when something has changed, so not at all while paused or stopped. That flash survives a power cut during a write.
 
 ## Contents
 * [Config](#config) All the possible configuration parameters for sinks, sources and routes.
@@ -130,6 +144,20 @@ A running route whose source gives no audio for this long has finished, and is s
 * Default: 3000
 * Required: no
 
+#### saveStateMs
+How often the place of a playing [resume](#routesresume) route is saved. Up to this much replays after a power cut. Shorter wears the flash faster: the default writes about 100 bytes every 10 seconds of playing. Pausing, stopping and changing track are saved straight away.
+* Type: integer
+* Range: 1000+
+* Units: milliseconds
+* Default: 10000
+* Required: no
+
+#### stateFilename
+Advanced. The file on the device's flash that [resume](#routesresume) routes are remembered in. It is written by the device, not by hand.
+* Type: string
+* Default: "/state/audio.json"
+* Required: no
+
 #### connectTimeoutMs
 How long to wait for a Url source's server to answer before giving up. Only used on devices that can play Url sources.
 * Type: integer
@@ -203,6 +231,14 @@ How much Bluetooth audio can wait to be played. Wi-Fi and Bluetooth share the de
 When true, Bluetooth is turned off while any other route is starting or playing, and turned back on when none is. Bluetooth uses memory that the other sources and Wi-Fi need: on a LyraT, playing an MP3 from the SD card with Bluetooth on made the device drop off Wi-Fi. While it is off, the connected phone is disconnected, a playing Bluetooth route stops, and [Bluetooth](/bluetooth/readme.md) shows `ready: false`. Paired phones reconnect automatically when it comes back on, about a second after the other route stops. Only used on devices with Bluetooth.
 * Type: boolean
 * Default: true
+* Required: no
+
+#### resumePlayDelayMs
+How long after a phone reconnects before a Bluetooth [resume](#routesresume) route asks it to play again. Asked sooner, a phone can accept the request without starting. Only used on devices with [Bluetooth control](#which-devices-have-it).
+* Type: integer
+* Range: 0+
+* Units: milliseconds
+* Default: 3000
 * Required: no
 
 #### sinks
@@ -401,6 +437,12 @@ Start this route at boot.
 * Default: false
 * Required: no
 
+#### routes[].resume
+Remember where the route is, across stops and power loss, and carry on from there. See [Resuming after power loss](#resuming-after-power-loss). Leave it off for routes that should always play from the start, like a doorbell.
+* Type: boolean
+* Default: false
+* Required: no
+
 ## API
 Each of these returns the device's full state, like `/api/status`, which includes the `audio` object described in [Status](#status).
 
@@ -468,22 +510,26 @@ Retrieve the current state of the audio system.
 ```
 
 ### Control a Route
-Play, stop or change the volume of a route.
+Play, pause, stop or change the volume of a route.
 * **GET** `/api/audio?name=<route_name>&action=<action>&value=<value>`
 * Parameters:
   * name: The name of the route
   * action: One of:
-    * "play": Start the route. It is opened and played by the audio task, so the response may still show it as not running.
+    * "play": Start the route, or resume it if it's paused. It is opened and played by the audio task, so the response may still show it as not running.
+    * "pause": Pause the route, keeping its place. A route still being opened starts paused.
+    * "playpause": For a single button. Starts the route if it's stopped, otherwise pauses or resumes it.
     * "stop": Stop the route
     * "toggle": Start playing if it's not already, otherwise stop. a.k.a playstop
-    * "restart": Start the route from the beginning, closing and reopening its source if it's already running
+    * "restart": Start the route from the beginning, closing and reopening its source if it's already running. A [resume](#routesresume) route forgets its place.
     * "volume": Set the route's volume to value
     * "next": Skip to the next track of a folder
     * "previous": Go back to the previous track of a folder. From the first track it goes to the last with [repeat](#sourcesrepeat) on, and otherwise starts the first track again.
+    * For a Bluetooth route on a device with [Bluetooth control](#which-devices-have-it), "play", "pause", "playpause", "stop", "next" and "previous" are sent to the phone.
   * value: (volume only) 0-100
 * Examples:
   * `/api/audio?name=sd&action=play`
   * `/api/audio?name=sd&action=volume&value=50`
+  * `/api/audio?name=car&action=playpause`
 
 ### Control a Sink
 Change the hardware volume of a sink with a codec. It applies straight away if the sink is playing.
@@ -509,12 +555,13 @@ Create a source, or replace the type and location of an existing one. Any runnin
 
 ### Create or Change a Route
 Create a route, or change an existing one's source, sinks or volume. A running route restarts with the change. Changes are lost at reboot unless they are [saved](#save).
-* **GET** `/api/audio/route?name=<route_name>&source=<source_name>&sinks=<sink_list>&volume=<volume>`
+* **GET** `/api/audio/route?name=<route_name>&source=<source_name>&sinks=<sink_list>&volume=<volume>&resume=<bool>`
 * Parameters:
   * name: The name of the route
   * source: The name of an existing source
   * sinks: (optional for an existing route) Comma separated sink names. Leaving it out keeps the route's sinks.
   * volume: (optional) 0-100. Leaving it out keeps the route's volume (100 for a new route).
+  * resume: (optional) `true` or `false`, see [resume](#routesresume). Left out, it stays as it was (off for a new route).
 * Returns 400 if name or source is missing, the source or a sink doesn't exist, or it's a new route without sinks.
 * Example: `/api/audio/route?name=kitchen&source=sd&sinks=speaker&volume=80`
 
@@ -560,7 +607,9 @@ The audio status is returned as part of any API response that includes device st
   * **source**: The name of its source
   * **sinks**: The names of its sinks
   * **volume**: The route's volume, 0-100
-  * **running**: Whether it is playing. A started route shows as not running while its source is being opened.
+  * **resume**: Whether it remembers its place, see [resume](#routesresume)
+  * **running**: Whether it is playing. A started route shows as not running while its source is being opened, or while a Url route waits for Wi-Fi.
+  * **paused**: Whether it is paused. A paused route is still running.
   * **error**: Why the route last failed or stopped early, or "" if it didn't. Cleared when it next starts. The errors are:
     * "no source named '...'" and "no sink named '...'": the route refers to something that doesn't exist
     * "no sinks": the route has no sinks
