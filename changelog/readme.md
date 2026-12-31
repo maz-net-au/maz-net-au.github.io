@@ -17,6 +17,9 @@ A history of the significant changes being made on this system. Unfortunately I 
 + b.4 @ 31st Dec 2026
   - Adding manual color gain (to fix AWB) for esp32cam
   - fixing a lockup on too-large cam frames (platform bug)
++ b.5 @ 1st Jan 2027
+  - Power meter support for BL0937 / HLW8012 / CSE7759 smart plugs, with calibration
+  - Power meter power, voltage and current as condition and variable sources
 
 ## Version 3.6.1
 + b.0 @ 15th Nov 2026

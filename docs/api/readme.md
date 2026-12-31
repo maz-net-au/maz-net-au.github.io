@@ -160,6 +160,18 @@ GET /api/hid?name=<name or key>&action=<action>&value=<taps>
 ```
 Send a key over USB. name is a key from /config/hid.json or a key such as `ctrl%2Bt` or `volup`. action (optional): tap (default), down, up or release. value (optional): number of taps
 
+### Power Meter
+See [Power Meter](/powermeter/readme.md) for details.
+```http
+GET /api/powermeter?action=calibrate&voltage=<volts>&power=<watts>
+```
+Calibrate against a steady resistive load. power is optional: without it only the voltage is calibrated. The multipliers are saved to /config/powermeter.json. Returns 400 if a channel being calibrated has no reading
+
+```http
+GET /api/powermeter?action=resetEnergy
+```
+Set the energy count back to 0
+
 ### Camera Control
 See [Camera](/camera/readme.md) for details.
 ```http
@@ -356,7 +368,8 @@ Most APIs return a JSON object representing device state:
         "sdcard": true,
         "bluetooth": true,
         "audio": true,
-        "hid": false
+        "hid": false,
+        "powermeter": true
     },
     "analog": [...],
     "digital": [...],
@@ -369,7 +382,8 @@ Most APIs return a JSON object representing device state:
     "sdcard": {...},
     "bluetooth": {...},
     "audio": {...},
-    "hid": {...}
+    "hid": {...},
+    "powermeter": {...}
     }
 }
 ```

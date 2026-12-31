@@ -44,6 +44,7 @@ See the [Development Guide](/docs/development/readme.md) for detailed setup inst
 * [Digital](/digital/readme.md) - Buttons, switches, and relays
 * [HID](/hid/readme.md) - USB keyboard and media keys (ESP32-S2/S3)
 * [IR](/ir/readme.md) - Receiving and sending infrared remote control codes
+* [Power Meter](/powermeter/readme.md) - Mains voltage, current, power and energy (BL0937 / HLW8012 / CSE7759)
 * [PWM LED](/pwm/readme.md) - LED brightness with RGBWCO support
 * [RGB LED](/rgb/readme.md) - Addressable LED strips and patterns
 * [SD Card](/sdcard/readme.md) - Storage for music and other large files
