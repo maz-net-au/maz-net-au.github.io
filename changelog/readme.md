@@ -12,6 +12,11 @@ A history of the significant changes being made on this system. Unfortunately I 
 + b.2 @ 29th Dec 2026
   - Added HID support for S2/S3
   - Updated IR to better handle held buttons etc
++ b.3 @ 30th Dec 2026
+  - Hub fixes and updates to support new firmware features
++ b.4 @ 31st Dec 2026
+  - Adding manual color gain (to fix AWB) for esp32cam
+  - fixing a lockup on too-large cam frames (platform bug)
 
 ## Version 3.6.1
 + b.0 @ 15th Nov 2026

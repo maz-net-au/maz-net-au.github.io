@@ -12,16 +12,16 @@ Retrieve current device state including:
 - Feature states
 - Configuration details
 
+```http
+GET /api/status?boot=<boot>&status=<status>
+```
+Only send the state if it has changed: boot and status are the values from the last state received. Returns 304 Not Modified when nothing has changed
+
 ### System Control
 ```http
 GET /api/reboot
 ```
 Restart the device
-
-```http
-GET /api/reset
-```
-Clear WiFi configuration (revert to AP mode)
 
 ```http
 GET /api/resetall
@@ -69,6 +69,14 @@ GET /api/pwmled?name=<name>&r=<value>&g=<value>&b=<value>&w=<value>&c=<value>&o=
 ```
 Set individual channel values 0 to 2^BitDepth-1
 
+### Analog Control
+```http
+GET /api/analog?name=<name>&value=<value>
+```
+Set an analog output pin
+- name: Analog pin configuration name
+- value: Raw output value (e.g. 0-1023 for 10 bit)
+
 ### Digital Control
 ```http
 GET /api/digital?name=<name>&action=<action>
@@ -103,24 +111,20 @@ Modify variables
 
 ### AC Control
 ```http
-GET /api/ac?target=<target>&action=<action>&value=<value>
-```
-Control heat pump with single parameter
-- target: power/mode/temp/fan/swingV/swingH or preset name
-- action: update/preset/off
-- value: Setting value (for update action)
-
-Alternative multi-parameter control:
-```http
 GET /api/ac?power=<bool>&mode=<mode>&temperature=<temp>&fan=<speed>&verticalVane=<pos>&horizontalVane=<pos>
 ```
-Update multiple settings at once
+Update one or more settings at once (all optional, only the ones given are changed)
 - power: true/false
 - mode: 1 (HEAT) / 2 (DRY) / 3 (COOL) / 7 (FAN) / 8 (AUTO)
 - temperature: 16-31°C
 - fan: 0 (AUTO) / 1 (QUIET) / 2 (LOW) / 3 (MED) / 5 (HIGH) / 6 (MAX)
 - verticalVane: 0 (AUTO) / 1-5 (Position) / 7 (SWING)
 - horizontalVane: 0 (AUTO) / 1-5 (Position) / 8 (WIDE) / 12 (SWING)
+
+```http
+GET /api/ac?connect
+```
+Connect to the heat pump
 
 ### IR Control
 See [IR](/ir/readme.md) for details.
@@ -176,6 +180,7 @@ Change camera settings (all optional, only the ones given are changed)
 - quality: JPEG quality 0-63, lower is better
 - fliph / flipv: true/false
 - rotate: 0 or 180
+- Any other parameter is a sensor control named as in the `sensor` section of `/config/camera.json` (e.g. `brightness=1`), unknown names are ignored
 
 ```http
 GET /api/camera/save
@@ -207,12 +212,13 @@ Create or change a source
 - shuffle / repeat: true/false, for a folder (optional, left out keeps the current setting)
 
 ```http
-GET /api/audio/route?name=<name>&source=<source>&sinks=<sink1,sink2>&volume=<volume>
+GET /api/audio/route?name=<name>&source=<source>&sinks=<sink1,sink2>&volume=<volume>&resume=<bool>
 ```
 Create or change a route
 - source: Source name
 - sinks: Comma separated sink names (optional for an existing route)
 - volume: 0-100 (optional)
+- resume: true/false, remember where it was across stops and power loss and carry on from there (optional, left out keeps the current setting)
 
 ```http
 GET /api/audio/save
@@ -270,6 +276,36 @@ POST /fs/set?filename=<name>
 ```
 Write or overwrite file
 - Body contains file content
+- Returns 507 if there isn't enough space for the file
+
+```http
+POST /api/config?filename=<name>
+```
+Older form of `/fs/set`. Writes the file the same way but always returns 200
+
+### Rename File
+```http
+GET /fs/rename?old=<name>&new=<name>
+```
+Rename or move a file
+
+### Format File System
+```http
+GET /fs/format
+```
+Erase everything on the filesystem, including configuration and the website
+
+### Static Files
+```http
+GET /
+GET /setup
+GET /web/<file>
+GET /conf/<file>
+GET /favicon.ico
+```
+- `/` and `/setup` serve `/web/index.html` and `/web/setup.html`
+- `/web/` serves the device website from `/web/` on the filesystem
+- `/conf/` serves any file from the root of the filesystem (e.g. `/conf/config/device.json`)
 
 ## Device Setup
 

@@ -24,14 +24,15 @@ The camera is only available on ESP32 devices whose firmware includes it (`featu
 The file `/config/camera.json` is read and parsed at boot to configure the camera. If the required pins aren't set, the camera stays off until the config is fixed and the device rebooted.
 
 ### Version
-The current camera config `_version` is **1**
+The current camera config `_version` is **2**
+Version 1 used the [pixelFormat](#pixelformat) numbers from before the ESP32 firmware moved to the newer camera driver, which put YUV420 in at 2 and moved every format from there up by one (JPEG went from 3 to 4). A version 1 `pixelFormat` of 2 or more is moved up by one when it's read, with a message in the log, and [saving the camera settings](#save-settings) writes the file as version 2.
 This version will only increment when there are breaking config changes. Generally adding a field or deleting a field without adding a replacement would be considered "backwards compatible".
 
 ### Example
 An AI-Thinker ESP32-CAM with its OV2640 camera:
 ```json
 {
-    "_version": 1,
+    "_version": 2,
     "pins": {
         "pwdn": 32,
         "reset": -1,
@@ -247,8 +248,17 @@ Advanced. Where the frames are kept. Leave it in PSRAM unless the board has none
 #### pixelFormat
 Advanced, leave it at the default. The camera's picture format. Photos and streams are only served as JPEG, so any other value means they won't return pictures.
 * Type: enum
-* Values: 3 is JPEG
-* Default: 3 (JPEG)
+* Values:
+  * 0: RGB565
+  * 1: YUV422
+  * 2: YUV420
+  * 3: Greyscale
+  * 4: JPEG
+  * 5: RGB888
+  * 6: Raw
+  * 7: RGB444
+  * 8: RGB555
+* Default: 4 (JPEG)
 * Required: no
 
 #### xclkHz
@@ -288,6 +298,9 @@ Picture adjustments, applied every time the camera starts. Only the ones given a
 | whiteBalance | 0, 1 | Automatic white balance off/on |
 | awbGain | 0, 1 | Automatic white balance gain off/on |
 | wbMode | 0-4 | White balance: 0 auto, 1 sunny, 2 cloudy, 3 office, 4 home |
+| wbRed | 0-255 (OV2640), 0-4095 (OV3660, OV5640) | Red white balance gain, used when wbMode isn't 0 (auto) |
+| wbGreen | 0-255 (OV2640), 0-4095 (OV3660, OV5640) | Green white balance gain, used when wbMode isn't 0 (auto) |
+| wbBlue | 0-255 (OV2640), 0-4095 (OV3660, OV5640) | Blue white balance gain, used when wbMode isn't 0 (auto) |
 | autoExposure | 0, 1 | Automatic exposure off/on |
 | aec2 | 0, 1 | Improved automatic exposure for low light off/on |
 | aeLevel | -2 to 2 | Automatic exposure adjustment |
@@ -301,6 +314,14 @@ Picture adjustments, applied every time the camera starts. Only the ones given a
 | rawGamma | 0, 1 | Gamma correction off/on |
 | downsize | 0, 1 | Downsizing off/on |
 | colourBar | 0, 1 | Test pattern off/on |
+
+##### White balance gains
+Automatic white balance tries to make the whole picture average out to grey, so a scene that's mostly one colour, such as a view of trees, gets tinted the opposite colour (pink). To set it by hand, pick a [wbMode](#sensor) preset that's close, then adjust `wbRed`, `wbGreen` and `wbBlue` from the gains it sets. Turn a colour's gain down to take that colour out of the picture.
+* Choosing a preset replaces all three gains with the preset's own values. The [status](#status) shows what they are, so look there after changing wbMode.
+* The gains are applied after wbMode when the camera starts, so saved gains aren't overwritten by the preset they started from.
+* While wbMode is 0 (auto) the gains are kept but have no effect. Automatic white balance doesn't show what gains it has chosen.
+* On the OV2640 the gains are 0-255. The sunny preset is 94, 65, 84.
+* On the OV3660 and OV5640 the gains are 0-4095. On the OV5640 the sunny preset is 1504, 1040, 1344.
 
 ## API
 
@@ -320,7 +341,13 @@ Retrieve the current state of the camera.
         "quality": 12,
         "fliph": false,
         "flipv": false,
-        "rotate": 0
+        "rotate": 0,
+        "controls": {
+            "wbMode": 1,
+            "wbRed": 94,
+            "wbGreen": 65,
+            "wbBlue": 84
+        }
     }
 }
 ```
@@ -349,13 +376,15 @@ Change the frame size, quality, mirroring or rotation. Only the settings given a
   * fliph: `true` or `false`, see [hMirror](#hmirror)
   * flipv: `true` or `false`, see [vFlip](#vflip)
   * rotate: 0 or 180, see [rotation](#rotation)
+  * Any [sensor](#sensor) key, such as `wbMode` or `wbRed`, with its number. These change straight away too.
 * Returns the device's full state, including the `camera` object.
 * Examples:
   * `/api/camera/settings?size=8&quality=12`
   * `/api/camera/settings?rotate=180`
+  * `/api/camera/settings?wbMode=1&wbRed=80&wbGreen=70&wbBlue=90`
 
 ### Save Settings
-Write the current frame size, quality, mirroring and rotation to `/config/camera.json`, so they survive a reboot. Everything else in the file is kept as it is. The camera turns off while it saves, and restarts with the next request.
+Write the current frame size, quality, mirroring, rotation and [sensor](#sensor) adjustments to `/config/camera.json`, so they survive a reboot. The file is written as config [version](#version) 2. Everything else in the file is kept as it is. The camera turns off while it saves, and restarts with the next request.
 * **GET** `/api/camera/save`
 * Returns the device's full state, or 500 if the file couldn't be read or written.
 
@@ -372,3 +401,4 @@ The camera status is returned as part of any API response that includes device s
 * **fliph**: The current [hMirror](#hmirror)
 * **flipv**: The current [vFlip](#vflip)
 * **rotate**: The current [rotation](#rotation), 0 or 180
+* **controls**: The current [sensor](#sensor) adjustments, by their config names, including the white balance gains the camera is using. Until the camera has started since boot, only the ones in the config file are shown.
